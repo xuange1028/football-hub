@@ -48,19 +48,32 @@
 
 ## 🚀 快速开始（使用方法）
 
+**第 1 步：下载代码**（两种方式任选）
+
 ```bash
-# 1. 下载代码
-git clone <你的仓库地址>
+# 方式一：用 git 克隆
+git clone https://github.com/xuange1028/football-hub
 cd football-hub
+```
 
-# 2. 安装依赖（仅 Flask 一个第三方库 + 加密库 cryptography）
+或直接在 GitHub 仓库页面点 **Code → Download ZIP**，下载后解压，进入 `football-hub` 目录。
+
+**第 2 步：安装依赖**
+
+```bash
 pip install -r requirements.txt
+```
 
-# 3. 启动
+**第 3 步：启动网站**
+
+```bash
 python app.py
 ```
 
-浏览器打开 **http://127.0.0.1:5000** 即可。整个流程无需网络、无需 API key。
+**第 4 步：打开浏览器**访问 **http://127.0.0.1:5000** 即可。
+
+> ✅ 不需要联网、不需要任何 API key，就能完整运行全部功能（实时比分是可选增强）。
+> 运行中的黑色命令行窗口不要关闭，关闭即停止网站；想停止时按 `Ctrl + C`。
 
 > 提示：默认只允许本机访问。若想让同一 WiFi 下的同学直接访问你的电脑，
 > 可用 `python app.py lan`（局域网模式）；同学复现建议各自下载运行。
