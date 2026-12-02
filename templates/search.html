@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_macros.html" import form_badges with context %}
+
+{% block title %}搜索 {{ q }}{% endblock %}
+
+{% block content %}
+<h1>搜索“{{ q }}”</h1>
+
+{% if results %}
+<section class="panel">
+  <p>找到 <strong>{{ results|length }}</strong> 支相关球队：</p>
+  {% for r in results %}
+  <div class="search-result">
+    <div>
+      <h3>
+        {%- set c = crest(r.team) %}{% if c %}<img class="crest" src="{{ c }}" alt="" onerror="this.style.display='none'">{% endif %}
+        <a href="/team/{{ r.team|slug }}">{{ cn(r.team) }}</a>
+        <span class="muted" style="font-size:.85rem">{{ r.team }}</span>
+      </h3>
+      <p style="margin:.2rem 0">
+        <span class="badge badge-league">{{ r.league_name }}</span>
+        {% if r.rank %}<span class="muted">联赛第 {{ r.rank }} 位 · {{ r.pts }} 分</span>{% endif %}
+        {% if r.elo %}<span class="muted"> · Elo 评分 {{ r.elo }}</span>{% endif %}
+      </p>
+      <p style="margin:.2rem 0">近 5 场：{{ form_badges(r.form) }}</p>
+    </div>
+    <a class="btn btn-outline" href="/team/{{ r.team|slug }}">查看主页 →</a>
+  </div>
+  {% endfor %}
+</section>
+{% else %}
+<section class="panel">
+  <p class="muted">没有找到与“{{ q }}”匹配的球队。</p>
+  <p>试试：中文名（曼联）、英文名（Man United）或片段（曼 / man / 马竞）。</p>
+</section>
+{% endif %}
+{% endblock %}

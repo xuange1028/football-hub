@@ -1,0 +1,56 @@
+{# 复用组件：战绩徽章、比赛行、胜平负概率条。
+   使用时需在导入处加 with context：{% from "_macros.html" import match_row with context %} #}
+
+{% macro form_badges(form) -%}
+<span class="form-badges">
+  {%- for x in form %}
+  <span class="fb fb-{{ x|lower }}">{{ {'W': '胜', 'D': '平', 'L': '负'}[x] }}</span>
+  {%- endfor -%}
+</span>
+{%- endmacro %}
+
+
+{% macro match_row(m, pred=None, perspective=None, long_date=False, show_league=False) -%}
+{%- set is_home = (m.home == perspective) if perspective else none -%}
+<div class="match-row">
+  {%- if show_league %}
+  <span class="m-league"><img src="{{ LEAGUES[m.league].emblem }}" alt="" onerror="this.style.display='none'">{{ LEAGUES[m.league].name }}</span>
+  {%- endif %}
+  <span class="m-time{{ ' m-time-long' if long_date else '' }}">{{ bjk(m, with_year=long_date) }}</span>
+  {%- if perspective %}
+  <span class="m-venue {{ 'v-home' if is_home else 'v-away' }}">{{ '主' if is_home else '客' }}</span>
+  {%- endif %}
+  <span class="m-team m-home"><a href="/team/{{ m.home|slug }}">{%- set ch = crest(m.home) %}{% if ch %}<img class="crest" src="{{ ch }}" alt="" loading="lazy" onerror="this.style.display='none'">{% endif %}{{ cn(m.home) }}</a></span>
+  <span class="m-mid">
+    {%- if m.status == 'FINISHED' %}
+      {%- if perspective %}
+        {%- set hg = m.fthg if is_home else m.ftag %}
+        {%- set ag = m.ftag if is_home else m.fthg %}
+        <span class="m-score">{{ hg }} - {{ ag }}</span>
+        {%- set res = team_result(m, perspective) %}
+        <span class="m-ftr ftr-{{ 'h' if res == 'W' else ('d' if res == 'D' else 'a') }}">{{ {'W': '胜', 'D': '平', 'L': '负'}[res] }}</span>
+      {%- else %}
+        <span class="m-score">{{ m.fthg }} - {{ m.ftag }}</span>
+        <span class="m-ftr ftr-{{ m.ftr|lower }}">{{ ftr_cn(m.ftr) }}</span>
+      {%- endif %}
+    {%- elif m.status == 'LIVE' %}
+      <span class="m-score">{{ m.fthg }} - {{ m.ftag }}</span>
+      <span class="m-live">直播中 {{ m.minute }}'</span>
+    {%- else %}
+      <span class="m-score">对阵</span>
+      {%- if pred %}<span class="m-ml">预测 {{ pred.most_likely }}</span>{%- endif %}
+    {%- endif %}
+  </span>
+  <span class="m-team m-away"><a href="/team/{{ m.away|slug }}">{%- set ca = crest(m.away) %}{% if ca %}<img class="crest" src="{{ ca }}" alt="" loading="lazy" onerror="this.style.display='none'">{% endif %}{{ cn(m.away) }}</a></span>
+  <a class="m-link" href="/match/{{ m.id }}">详情 →</a>
+</div>
+{%- endmacro %}
+
+
+{% macro prob_bar(pred) -%}
+<div class="prob-bar">
+  <div class="pb pb-h" style="width: {{ (pred.win * 100)|round(1) }}%">{{ (pred.win * 100)|round(1) }}%</div>
+  <div class="pb pb-d" style="width: {{ (pred.draw * 100)|round(1) }}%">{{ (pred.draw * 100)|round(1) }}%</div>
+  <div class="pb pb-a" style="width: {{ (pred.loss * 100)|round(1) }}%">{{ (pred.loss * 100)|round(1) }}%</div>
+</div>
+{%- endmacro %}

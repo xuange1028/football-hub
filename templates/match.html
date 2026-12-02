@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% from "_macros.html" import form_badges, match_row, prob_bar with context %}
+
+{% block title %}{{ cn(match.home) }} vs {{ cn(match.away) }}{% endblock %}
+
+{% block content %}
+<p>
+  <span class="badge badge-league">{{ LEAGUES[match.league].name }}</span>
+</p>
+
+<div class="panel">
+  <div class="scoreboard">
+    <span class="team"><a href="/team/{{ match.home|slug }}">{%- set ch = crest(match.home) %}{% if ch %}<img class="crest-score" src="{{ ch }}" alt="" onerror="this.style.display='none'">{% endif %}{{ cn(match.home) }}</a></span>
+    {% if kind == 'preview' %}
+      <span class="big big-vs">对阵</span>
+    {% elif kind == 'live' %}
+      <span class="big">{{ match.fthg }} - {{ match.ftag }}</span>
+    {% else %}
+      <span class="big">{{ match.fthg }} - {{ match.ftag }}</span>
+    {% endif %}
+    <span class="team"><a href="/team/{{ match.away|slug }}">{%- set ca = crest(match.away) %}{% if ca %}<img class="crest-score" src="{{ ca }}" alt="" onerror="this.style.display='none'">{% endif %}{{ cn(match.away) }}</a></span>
+    <div class="sb-status">
+      {% if kind == 'preview' %}
+        <span class="status-chip chip-sched">未开始 · 北京时间 {{ bjk(match) }}</span>
+      {% elif kind == 'live' %}
+        <span class="status-chip chip-live">● 直播中 · 第 {{ match.minute }} 分钟</span>
+      {% else %}
+        <span class="status-chip chip-done">{{ ftr_cn(match.ftr) }} · {{ match.date }}</span>
+        {% if match.ht_hg is defined %}<span class="status-chip chip-ht">半场 {{ match.ht_hg }}-{{ match.ht_ag }}</span>{% endif %}
+      {% endif %}
+    </div>
+    {% if kind in ('preview', 'live') %}
+    <div class="sb-status">
+      <a class="watch-btn watch-btn-sm" href="{{ MIGU_URL }}" target="_blank" rel="noopener">📺 去咪咕视频看直播 →</a>
+      <span class="muted" style="font-size:.78rem">部分场次可能未转播，以平台排期为准</span>
+    </div>
+    {% endif %}
+  </div>
+
+  {% if kind == 'preview' %}
+  <div style="max-width:640px;margin:0.4rem auto 0">
+    {{ prob_bar(pred) }}
+    <div class="prob-legend">
+      <span><span class="dot" style="background:#2563eb"></span>主胜 {{ (pred.win*100)|round(1) }}%</span>
+      <span><span class="dot" style="background:#9aa8b4"></span>平局 {{ (pred.draw*100)|round(1) }}%</span>
+      <span><span class="dot" style="background:#e05656"></span>客胜 {{ (pred.loss*100)|round(1) }}%</span>
+    </div>
+  </div>
+  {% elif kind == 'live' %}
+  <p class="center" style="margin-bottom:0">
+    <span class="muted">模型赛前预期进球 {{ pred.exp_goals_home }} - {{ pred.exp_goals_away }}，
+    当前比分 {{ match.fthg }} - {{ match.ftag }}（第 {{ match.minute }} 分钟），实时更新中</span>
+  </p>
+  {% endif %}
+</div>
+
+{% if kind in ('preview', 'live') %}
+<div class="two-col">
+  <section class="panel">
+    <h2>赛前前瞻（数据自动生成）</h2>
+    <div class="pre-text">{{ preview }}</div>
+  </section>
+
+  <section class="panel">
+    <h2>模型预测详情</h2>
+    <p>预期进球：<strong>{{ cn(match.home) }} {{ pred.exp_goals_home }}</strong> - <strong>{{ pred.exp_goals_away }} {{ cn(match.away) }}</strong></p>
+    <p>最可能比分：<strong class="center" style="font-size:1.3rem">{{ pred.most_likely }}</strong>
+       <span class="muted">（概率 {{ (pred.most_likely_prob*100)|round(1) }}%）</span></p>
+    <p>高概率比分：
+      {% for s, p in pred.top_scores %}{{ s }} {{ (p*100)|round(1) }}%{% if not loop.last %} · {% endif %}{% endfor %}
+    </p>
+    <p>大小球：大 2.5 <strong>{{ (pred.over25*100)|round(1) }}%</strong> / 小 2.5 <strong>{{ (pred.under25*100)|round(1) }}%</strong></p>
+    {% if match.odds %}
+    <p class="kv">市场平均赔率：{{ match.odds.home }} / {{ match.odds.draw }} / {{ match.odds.away }}</p>
+    {% endif %}
+    <h3 style="margin-top:1rem">比分概率矩阵（行=主队，列=客队）</h3>
+    <div class="matrix-wrap">
+      <table class="matrix">
+        <tr><th></th>{% for j in range(9) %}<th>{{ j }}</th>{% endfor %}</tr>
+        {% for i in range(9) %}
+        <tr>
+          <th>{{ i }}</th>
+          {% for j in range(9) %}
+            {% set p = pred.matrix[i][j] %}
+            {% set a = (p / matrix_max * 100)|round(0)|int if matrix_max else 0 %}
+            {% if p > 0.0005 %}
+            <td class="{{ 'cell-best' if (i|string ~ '-' ~ j|string) == pred.most_likely else '' }}"
+                style="background:rgba(37,99,235,{{ 0.06 + a / 100 * 0.75 }})">
+              {{ (p*100)|round(1) }}
+            </td>
+            {% else %}<td class="cell-zero">·</td>{% endif %}
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </table>
+    </div>
+    <p class="muted" style="font-size:.8rem">数值为概率 %；亮框为最可能比分，颜色越深概率越高。</p>
+  </section>
+</div>
+
+<section class="panel">
+  <h2>双方近况</h2>
+  <div class="two-col">
+    <div>
+      <h3>{{ cn(match.home) }} <a href="/team/{{ match.home|slug }}" class="muted" style="font-size:.8rem">主页 →</a></h3>
+      {{ form_badges(home_form) }}
+      <div class="match-list" style="margin-top:.6rem">
+        {% for m in home_recent %}{{ match_row(m) }}{% endfor %}
+      </div>
+    </div>
+    <div>
+      <h3>{{ cn(match.away) }} <a href="/team/{{ match.away|slug }}" class="muted" style="font-size:.8rem">主页 →</a></h3>
+      {{ form_badges(away_form) }}
+      <div class="match-list" style="margin-top:.6rem">
+        {% for m in away_recent %}{{ match_row(m) }}{% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>交锋记录（近 {{ h2h_list|length }} 场）</h2>
+  <div class="match-list">
+    {% for m in h2h_list %}{{ match_row(m, long_date=true) }}{% else %}
+    <p class="muted">两队近期没有交锋记录</p>
+    {% endfor %}
+  </div>
+</section>
+
+{% if llm_enabled %}
+<section class="panel ai-box">
+  <h3>🤖 AI 深度分析</h3>
+  {% if ai_text %}
+    <div class="pre-text" style="background:transparent;border:none;padding:0">{{ ai_text }}</div>
+    <form method="post" action="/match/{{ match.id }}/ai" style="margin-top:.6rem">
+      <button class="btn btn-outline" type="submit">重新生成</button>
+    </form>
+  {% else %}
+    <p class="muted">已配置大模型 API，点击生成基于真实数据的赛前分析：</p>
+    <form method="post" action="/match/{{ match.id }}/ai">
+      <button class="btn" type="submit">生成 AI 分析</button>
+    </form>
+    {% if ai_error %}<p class="warn">生成失败（可能是网络问题），请稍后重试。</p>{% endif %}
+  {% endif %}
+</section>
+{% endif %}
+
+{% else %}
+<div class="two-col">
+  <div>
+    <section class="panel">
+      <h2>比赛数据（主队 - 客队）</h2>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="v">{{ stats.hs|int if stats.hs is defined else '-' }} - {{ stats.as|int if stats.as is defined else '-' }}</div><div class="k">射门</div></div>
+        <div class="stat-card"><div class="v">{{ stats.hst|int if stats.hst is defined else '-' }} - {{ stats.ast|int if stats.ast is defined else '-' }}</div><div class="k">射正</div></div>
+        <div class="stat-card"><div class="v">{{ '%.2f'|format(stats.hxg) if stats.hxg is defined else '-' }} - {{ '%.2f'|format(stats.axg) if stats.axg is defined else '-' }}</div><div class="k">预期进球（xG）</div></div>
+        <div class="stat-card"><div class="v">{{ stats.hc|int if stats.hc is defined else '-' }} - {{ stats.ac|int if stats.ac is defined else '-' }}</div><div class="k">角球</div></div>
+        <div class="stat-card"><div class="v">{{ stats.hy|int if stats.hy is defined else '-' }} - {{ stats.ay|int if stats.ay is defined else '-' }}</div><div class="k">黄牌</div></div>
+      </div>
+      <p class="muted" style="font-size:.85rem">预期进球（xG）数据来自数据源（仅本赛季提供）。</p>
+    </section>
+
+    <section class="panel">
+      <h2>赛后总结（数据自动生成）</h2>
+      <div class="pre-text">{{ report }}</div>
+    </section>
+  </div>
+
+  <div>
+    {% if bt_entry %}
+    <section class="panel">
+      <h2>赛前模型预测 vs 实际结果</h2>
+      <p>赛前预测概率：主胜 <strong>{{ (bt_entry.win*100)|round(1) }}%</strong> /
+         平 <strong>{{ (bt_entry.draw*100)|round(1) }}%</strong> /
+         客胜 <strong>{{ (bt_entry.loss*100)|round(1) }}%</strong></p>
+      <p>模型选择：<span class="m-ftr ftr-{{ bt_entry.choice|lower }}">{{ ftr_cn(bt_entry.choice) }}</span>
+         （最可能比分 {{ bt_entry.most_likely }}）</p>
+      <p>实际结果：<span class="m-ftr ftr-{{ match.ftr|lower }}">{{ ftr_cn(match.ftr) }}</span>
+         {{ match.fthg }}-{{ match.ftag }}</p>
+      <p>{% if bt_entry.correct %}<span class="ok-banner" style="display:inline-block;padding:.2rem .8rem">模型方向判断正确 ✓</span>
+         {% else %}<span class="err-banner" style="display:inline-block;padding:.2rem .8rem">模型方向判断失误 ✗</span>{% endif %}</p>
+      <p class="muted" style="font-size:.8rem">该预测来自滚动回测：只使用本场比赛之前的历史数据，与赛前生成口径一致。</p>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

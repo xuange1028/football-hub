@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "_macros.html" import match_row with context %}
+
+{% block title %}{{ league.name }}{% endblock %}
+
+{% block content %}
+<h1>{% if league.emblem %}<img class="crest crest-lg" src="{{ league.emblem }}" alt="" onerror="this.style.display='none'">{% endif %}{{ league.name }} <span class="muted">· {{ league.country }}</span></h1>
+
+<div class="two-col">
+  <section class="panel">
+    <h2>积分榜
+      <span class="muted" style="font-size:.85rem">
+        <span class="dot" style="background:#1d4ed8"></span>欧冠区
+        <span class="dot" style="background:#b45309"></span>欧战区
+        <span class="dot" style="background:#d64545"></span>降级区（示意）
+      </span>
+    </h2>
+    <table class="table">
+      <thead>
+        <tr><th>#</th><th>球队</th><th>近况</th><th>赛</th><th>胜</th><th>平</th><th>负</th><th>进</th><th>失</th><th>净</th><th>分</th></tr>
+      </thead>
+      <tbody>
+      {% set nteams = table|length %}
+      {% for r in table %}
+        {% set zone = 'z-ucl' if r.rank <= 4 else ('z-uel' if r.rank <= 6 else ('z-rel' if r.rank > nteams - 3 else '')) %}
+        <tr class="{{ zone }}">
+          <td>{{ r.rank }}</td>
+          <td><a href="/team/{{ r.team|slug }}">{%- set c = crest(r.team) %}{% if c %}<img class="crest crest-sm" src="{{ c }}" alt="" loading="lazy" onerror="this.style.display='none'">{% endif %}{{ cn(r.team) }}</a></td>
+          <td><span class="form-dots">{% for x in table_forms[r.team] %}<span class="fdot fdot-{{ x|lower }}" title="{{ x }}"></span>{% endfor %}</span></td>
+          <td>{{ r.p }}</td><td>{{ r.w }}</td><td>{{ r.d }}</td><td>{{ r.l }}</td>
+          <td>{{ r.gf }}</td><td>{{ r.ga }}</td><td>{{ r.gd }}</td><td><strong>{{ r.pts }}</strong></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <h2>未来赛程</h2>
+    <div class="match-list">
+      {% set ns = namespace(d='') %}
+      {% for f in upcoming %}
+        {% if f.date != ns.d %}
+          <div class="date-head">{{ date_label(f.date) }} <span class="date-sub">{{ f.date }}</span></div>
+          {% set ns.d = f.date %}
+        {% endif %}
+        {{ match_row(f, predictions.get(f.id)) }}
+      {% else %}
+        <p class="muted">暂无赛程数据（数据源每周三/周日更新，刷新后可见）</p>
+      {% endfor %}
+    </div>
+
+    <h2 style="margin-top:1.4rem">最近赛果</h2>
+    <div class="match-list">
+      {% for m in results %}{{ match_row(m) }}{% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

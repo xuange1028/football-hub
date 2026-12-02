@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_macros.html" import match_row with context %}
+
+{% block title %}完整赛程{% endblock %}
+
+{% block content %}
+<h1>完整赛程 <span class="muted" style="font-size:1rem">（共 {{ upcoming|length }} 场）</span></h1>
+
+<section class="panel">
+  <div class="match-list">
+    {% set ns = namespace(d='') %}
+    {% for f in upcoming %}
+      {% if f.date != ns.d %}
+        <div class="date-head">{{ date_label(f.date) }} <span class="date-sub">{{ f.date }}</span></div>
+        {% set ns.d = f.date %}
+      {% endif %}
+      {{ match_row(f, predictions.get(f.id), show_league=true) }}
+    {% else %}
+      <p class="muted">当前没有未来赛程。点右上角"刷新数据"拉取最新赛程（需联网）。</p>
+    {% endfor %}
+  </div>
+</section>
+
+<p><a href="/">← 返回首页</a></p>
+{% endblock %}

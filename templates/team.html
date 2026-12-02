@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_macros.html" import form_badges, match_row with context %}
+
+{% block title %}{{ cn(team) }}{% endblock %}
+
+{% block content %}
+<p><span class="badge badge-league">{{ league_name }}</span></p>
+<h1>{%- set c = crest(team) %}{% if c %}<img class="crest crest-xl" src="{{ c }}" alt="" onerror="this.style.display='none'">{% endif %}{{ cn(team) }} <span class="muted" style="font-size:.95rem">{{ team }}</span></h1>
+
+{% if stats %}
+<div class="stat-grid">
+  {% if rank is not none %}<div class="stat-card"><div class="v">第 {{ rank }} 名</div><div class="k">联赛排名</div></div>{% endif %}
+  {% if elo %}<div class="stat-card"><div class="v">{{ '%.0f'|format(elo) }}</div><div class="k">Elo（欧洲第 {{ elo_rk }} / {{ n_teams }}）</div></div>{% endif %}
+  <div class="stat-card"><div class="v">{{ stats.w }}-{{ stats.d }}-{{ stats.l }}</div><div class="k">本赛季 胜-平-负</div></div>
+  <div class="stat-card"><div class="v">{{ stats.gf }} / {{ stats.ga }}</div><div class="k">进球 / 失球</div></div>
+  <div class="stat-card"><div class="v">{{ stats.gf_pg }}</div><div class="k">场均进球</div></div>
+  <div class="stat-card"><div class="v">{{ stats.ga_pg }}</div><div class="k">场均失球</div></div>
+  {% if stats.xgf_pg is defined %}
+  <div class="stat-card"><div class="v">{{ stats.xgf_pg }}</div><div class="k">场均预期进球</div></div>
+  <div class="stat-card"><div class="v">{{ stats.xga_pg }}</div><div class="k">场均被预期进球</div></div>
+  {% endif %}
+  <div class="stat-card"><div class="v">{{ stats.pts }}</div><div class="k">积分</div></div>
+</div>
+{% endif %}
+
+<div class="two-col">
+  <section class="panel">
+    <h2>近 5 场状态</h2>
+    {{ form_badges(form) }}
+
+    <h2 style="margin-top:1.2rem">后续比赛</h2>
+    <div class="match-list">
+      {% for f in upcoming %}
+        {{ match_row(f, predictions.get(f.id), perspective=team) }}
+      {% else %}
+        <p class="muted">暂无后续赛程（数据源每周三/周日更新，点右上角“刷新数据”拉取）</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>过往比赛（近 15 场，从本队视角）</h2>
+    <div class="match-list">
+      {% for m in recent %}
+        {{ match_row(m, perspective=team) }}
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

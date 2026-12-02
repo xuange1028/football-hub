@@ -1,0 +1,8 @@
+# Web 框架（唯一必需的第三方依赖；统计/模型全部使用 Python 标准库）
+Flask>=3.0
+
+# 密钥保险箱：用口令加密 API Token（Fernet + PBKDF2），公开仓库不泄露明文密钥
+cryptography>=41.0
+
+# 运行测试（可选，课程要求提供测试）
+pytest>=8.0

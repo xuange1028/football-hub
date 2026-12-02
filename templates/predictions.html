@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_macros.html" import prob_bar with context %}
+
+{% block title %}AI 预测{% endblock %}
+
+{% block content %}
+<h1>AI 预测 · 全部未来赛程</h1>
+
+<section class="panel">
+  {% if rows %}
+  <table class="table">
+    <thead>
+      <tr>
+        <th>时间（北京）</th><th>联赛</th><th>对阵</th>
+        <th style="min-width:220px">模型胜平负概率</th>
+        <th>最可能比分</th><th>大2.5球</th><th>市场隐含概率</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for f, pred, oi in rows %}
+      <tr>
+        <td>{{ bjk(f) }}</td>
+        <td><a href="/league/{{ f.league }}">{{ LEAGUES[f.league].name }}</a></td>
+        <td>
+          <a href="/team/{{ f.home|slug }}">{{ cn(f.home) }}</a>
+          <span class="muted">vs</span>
+          <a href="/team/{{ f.away|slug }}">{{ cn(f.away) }}</a>
+          <a href="/match/{{ f.id }}" class="muted" style="margin-left:.4rem">详情→</a>
+        </td>
+        <td>{{ prob_bar(pred) }}</td>
+        <td><strong>{{ pred.most_likely }}</strong><br><span class="muted" style="font-size:.8rem">{{ (pred.most_likely_prob*100)|round(1) }}%</span></td>
+        <td>{{ (pred.over25*100)|round(0)|int }}%</td>
+        <td class="muted" style="font-size:.85rem">
+          {% if oi %}主{{ (oi.home*100)|round(0)|int }}% / 平{{ (oi.draw*100)|round(0)|int }}% / 客{{ (oi.away*100)|round(0)|int }}%{% else %}-{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">暂无未来赛程数据。可点击右上角“刷新数据”从数据源拉取最新赛程。</p>
+  {% endif %}
+  <p class="footer-note">市场隐含概率由平均赔率换算（已去除水位）。“模型概率 vs 市场概率”差距大的场次值得关注。</p>
+</section>
+{% endblock %}

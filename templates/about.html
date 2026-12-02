@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}模型说明{% endblock %}
+
+{% block content %}
+<h1>项目说明</h1>
+
+<section class="panel prose">
+  <h2>项目目标</h2>
+  <p>赛事先知是一个面向五大联赛（英超、西甲、德甲、意甲、法甲）的赛事信息网站：</p>
+  <ul>
+    <li><strong>赛程与积分榜</strong>：按联赛查看未来赛程、积分榜与最近赛果；</li>
+    <li><strong>赛前前瞻</strong>：自动整理双方近况、交锋记录、联赛排名与市场赔率；</li>
+    <li><strong>赛后总结</strong>：用比分与预期进球（xG）/ 射门等数据自动生成赛果解读，并回顾赛前模型预测是否正确；</li>
+    <li><strong>AI 比分预测</strong>：用统计模型给出胜/平/负概率、最可能比分与比分概率矩阵。</li>
+  </ul>
+</section>
+
+<section class="panel prose">
+  <h2>数据来源</h2>
+  <p>全部数据来自 <strong>football-data.co.uk</strong> 的免费公开 CSV（历史赛果 + 未来赛程），
+     无需 API key、无需付费。仓库内置处理好的示例数据，断网也能运行；
+     联网时点击“刷新数据”即可拉取最新一轮赛果与赛程。</p>
+</section>
+
+<section class="panel prose">
+  <h2>模型原理</h2>
+  <h3>1. Elo 评分（球队实力模型）</h3>
+  <p>每队初始 1500 分，赛前算主队期望胜率
+     <span class="formula">we = 1 / (1 + 10^(-(Elo主+主场优势-Elo客)/400))</span>，
+     赛后按实际结果（胜1/平0.5/负0）更新
+     <span class="formula">Elo' = Elo + K·G·(S - we)</span>，
+     其中 G 随净胜球放大。主队加多少、客队减多少，系统稳定不漂移。</p>
+  <h3>2. 泊松比分模型（核心预测模型，Dixon-Coles 思路）</h3>
+  <p>用“攻防指数”计算双方预期进球：</p>
+  <p class="formula">λ主 = 联赛主场场均进球 × 主队主场进攻指数 × 客队客场防守指数</p>
+  <p>再用 Elo 期望胜率做小幅修正。假设双方进球服从独立的泊松分布
+     <span class="formula">P(X=k) = λᵏ·e⁻λ / k!</span>，
+     比分概率 <span class="formula">P(i:j) = P主(i) × P客(j)</span>。
+     对 0-0 / 1-0 / 0-1 / 1-1 四个格子做 Dixon-Coles 低比分修正后归一化，
+     得到胜平负概率与最可能比分。</p>
+  <h3>3. 滚动回测验证（不偷看未来）</h3>
+  <p>对本赛季每场已完赛比赛，只用“该场之前”的历史数据重新训练模型并预测，
+     与实际赛果对比，统计命中率与 RPS（排位概率分，越低越好），
+     并和“永远猜主队胜”的基线比较。</p>
+</section>
+
+<section class="panel">
+  <h2>回测结果</h2>
+  {% set ov = backtest.get('overall') %}
+  {% if ov %}
+  <p>共预测 <strong>{{ ov.n }}</strong> 场本赛季比赛：</p>
+  <table class="table" style="max-width:640px">
+    <thead>
+      <tr><th></th><th>场次</th><th>命中率</th><th>RPS（越低越好）</th><th>基线命中（猜主胜）</th><th>基线 RPS</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>全部联赛</strong></td>
+        <td>{{ ov.n }}</td>
+        <td><strong>{{ (ov.accuracy*100)|round(1) }}%</strong></td>
+        <td><strong>{{ ov.rps }}</strong></td>
+        <td>{{ (ov.baseline_home*100)|round(1) }}%</td>
+        <td>{{ ov.baseline_home_rps }}</td>
+      </tr>
+      {% for code, s in backtest.get('per_league', {}).items() %}
+      <tr>
+        <td>{{ LEAGUES[code].name }}</td>
+        <td>{{ s.n }}</td>
+        <td>{{ (s.accuracy*100)|round(1) }}%</td>
+        <td>{{ s.rps }}</td>
+        <td>{{ (s.baseline_home*100)|round(1) }}%</td>
+        <td>{{ s.baseline_home_rps }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="footer-note">说明：足球结果本身随机性强，模型命中率 50% 上下属正常水平。
+     RPS（排位概率分）是概率校准指标，越低越好：完美预测为 0、
+     “三分天下各 1/3”的随机猜测约 0.278、“永远猜主胜”基线约 0.43。
+     本模型 RPS 明显更低，说明给出的概率是可靠校准的；
+     且每场都能给出“最可能比分 + 概率”，比单猜胜负信息量大得多。</p>
+  {% else %}
+  <p class="muted">暂无回测数据。</p>
+  {% endif %}
+</section>
+
+<section class="panel prose">
+  <h2>免责声明</h2>
+  <p class="footer-note">本站预测基于公开数据的统计模型，仅供课程学习与娱乐，不构成任何投注建议。
+     数据版权归 football-data.co.uk，仅用于个人学习用途。</p>
+</section>
+{% endblock %}

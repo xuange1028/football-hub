@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}刷新数据{% endblock %}
+
+{% block content %}
+<h1>刷新数据</h1>
+
+{% if ok %}
+<div class="ok-banner">✅ 刷新成功！已重新下载最新赛果与赛程，页面数据已更新。</div>
+{% endif %}
+{% if error %}
+<div class="err-banner">❌ 刷新失败：无法连接数据源（网络问题）。旧数据不受影响，可稍后重试。</div>
+{% endif %}
+
+<section class="panel">
+  <h2>当前数据状态</h2>
+  <p>数据构建时间：<strong>{{ meta.get('built_at', '未知') }}</strong></p>
+  <p>历史赛果：<strong>{{ meta.get('n_matches', 0) }}</strong> 场（三个赛季）</p>
+  <p>未来赛程：<strong>{{ meta.get('n_fixtures', 0) }}</strong> 场</p>
+  <p>数据来源：<span class="kv">{{ meta.get('source', '-') }}</span></p>
+
+  <h2 style="margin-top:1.2rem">实时比分（football-data.org API）</h2>
+  {% if live_enabled %}
+  {% if live.get('updated_at') %}
+  <p>实时数据更新时间：<strong>{{ live.updated_at }}</strong></p>
+  <p>覆盖比赛：<strong>{{ live.get('n_matches', 0) }}</strong> 场，
+     其中 <span class="warn"><strong>{{ live.get('n_live', 0) }}</strong> 场正在进行（直播中）</span>，
+     当日新完赛 <strong>{{ live.get('n_finished', 0) }}</strong> 场。</p>
+  {% else %}
+  <p class="muted">已解锁，正在拉取实时数据（约 20 秒后生效，稍后刷新本页）…</p>
+  {% endif %}
+  <p class="muted">网站运行期间每 5 分钟自动拉取一次实时比分；比赛进行中页面会显示直播中状态与当前比分。</p>
+  {% else %}
+  {% if vault_exists %}
+  <p class="muted">仓库中带有加密的共享 Token，输入班级共享密码即可启用实时比分
+     （Token 只保存在本次运行的内存中，不会写入任何文件）：</p>
+  <form method="post" action="/refresh/unlock" class="unlock-form">
+    <input type="password" name="password" placeholder="输入共享密码" autocomplete="off">
+    <button class="btn" type="submit">解锁实时比分</button>
+  </form>
+  {% if unlock == 'bad' %}<p class="err-banner">密码错误，请重试。</p>{% endif %}
+  {% if unlock == 'empty' %}<p class="err-banner">请输入密码。</p>{% endif %}
+  <p class="muted" style="margin-top:.6rem">也可以自己注册免费 API：</p>
+  {% else %}
+  <p class="muted">未启用实时比分。启用方法（可选，不影响其他功能）：</p>
+  {% endif %}
+  <ol class="prose muted" style="font-size:.92rem">
+    <li>到 <span class="formula">football-data.org</span> 免费注册，复制你的 <span class="formula">X-Auth-Token</span>；</li>
+    <li>把仓库里的 <span class="formula">secret.example.py</span> 复制为 <span class="formula">secret.py</span>，填入 Token；</li>
+    <li>重启网站即可（该文件已被 .gitignore 忽略，不会上传到 GitHub）。</li>
+  </ol>
+  {% endif %}
+  {% if unlock == 'ok' %}<div class="ok-banner">✅ 实时比分已解锁，稍后刷新本页查看直播数据。</div>{% endif %}
+
+  <h2 style="margin-top:1.2rem">手动刷新</h2>
+  <p class="muted">点击按钮将从 football-data.co.uk 重新下载 16 个数据文件并重建全部数据
+     （含预测与回测，约需几十秒）。每周三、周日后数据源会更新，刷新即可看到最新赛果。</p>
+  <p class="muted">另外，网站已开启<strong>后台自动刷新</strong>：每 6 小时自动检查一次数据源，
+     无需手动操作（数据源有更新时网站自动跟上）。</p>
+  <form method="post">
+    <button class="btn" type="submit">立即刷新数据</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>说明</h2>
+  <ul class="prose">
+    <li>刷新会把最新数据写入 <span class="formula">data/cache/</span> 目录，网站优先使用该目录；</li>
+    <li>删除 <span class="formula">data/cache/</span> 可恢复使用仓库内置示例数据（<span class="formula">data/sample/</span>）；</li>
+    <li>示例数据同样保证网站全部功能可用，离线、无网络也能演示。</li>
+  </ul>
+</section>
+{% endblock %}

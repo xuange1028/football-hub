@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}首页{% endblock %} · 赛事先知</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<noscript><style>#notice-gate { display: none !important; }</style></noscript>
+
+<!-- 进入网站前的提示：站点性质 + 劝赌告示（每个浏览会话显示一次） -->
+<div id="notice-gate" class="notice-gate">
+  <div class="notice-box">
+    <h2>⚠️ 温馨提示：本站性质与风险提示</h2>
+    <ul>
+      <li>本站是一个 <strong>Python 课程学习项目</strong>，数据来自公开数据源，所有内容仅供<strong>学习交流与娱乐</strong>。</li>
+      <li>本站<strong>不提供任何投注、彩票或赌博服务</strong>，也不引导任何形式的博彩行为。</li>
+      <li>比分预测基于统计模型，准确性有限，<strong>请勿将预测结果用于任何形式的赌博</strong>。</li>
+      <li>赌博违法且危害巨大：可能造成<strong>严重经济损失、家庭破裂、成瘾</strong>等问题，远离赌博，健康看球。</li>
+    </ul>
+    <p class="muted">如您或身边的朋友陷入赌博困扰，请及时向家人、朋友或专业机构寻求帮助。</p>
+    <button class="btn" onclick="acknowledgeNotice()">我已了解，进入网站 →</button>
+  </div>
+</div>
+<script>
+  (function () {
+    if (sessionStorage.getItem('site_notice_ok') === '1') {
+      document.getElementById('notice-gate').style.display = 'none';
+    } else {
+      document.body.style.overflow = 'hidden';
+    }
+  })();
+  function acknowledgeNotice() {
+    sessionStorage.setItem('site_notice_ok', '1');
+    document.getElementById('notice-gate').style.display = 'none';
+    document.body.style.overflow = '';
+  }
+</script>
+
+<header class="site-header">
+  <div class="nav-inner">
+    <a class="brand" href="/">⚽ 赛事先知</a>
+    <nav class="site-nav">
+      {% set path = request.path %}
+      <a href="/" class="{{ 'active' if path == '/' else '' }}">首页</a>
+      {% for code, lg in LEAGUES.items() %}
+        <a href="/league/{{ code }}" class="{{ 'active' if path.startswith('/league/' ~ code) else '' }}">{{ lg.name }}</a>
+      {% endfor %}
+      <a href="/predictions" class="{{ 'active' if path.startswith('/predictions') else '' }}">AI 预测</a>
+      <a href="/about" class="{{ 'active' if path.startswith('/about') else '' }}">模型说明</a>
+      <a href="/refresh" class="{{ 'active' if path.startswith('/refresh') else '' }}">刷新数据</a>
+    </nav>
+    <form class="search-form" action="/search" method="get">
+      <input type="text" name="q" placeholder="搜索球队，如：曼联 / Man United"
+             value="{{ request.args.get('q', '') }}">
+      <button type="submit">🔍 搜索</button>
+    </form>
+  </div>
+</header>
+
+<main class="container">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <span class="pitch-mark"></span>
+  <p>⚽ 数据来源：football-data.co.uk（免费公开数据，仅供课程学习使用）</p>
+</footer>
+</body>
+</html>

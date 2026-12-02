@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# 运行时生成的缓存（刷新数据后产生；删除它则使用内置示例数据）
+data/cache/
+
+# 个人配置（API Token 等，不要提交）
+secret.py
+secret.py.*
+!secret.example.py
+
+# IDE / 系统
+.idea/
+.vscode/
+.DS_Store

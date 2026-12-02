@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% from "_macros.html" import match_row with context %}
+
+{% block content %}
+<section class="hero-pitch">
+  <div class="pitch-line"></div>
+  <div class="pitch-circle"></div>
+  <div class="hero">
+    <h1>⚽ 赛事先知</h1>
+    <p>五大联赛赛程 · 赛前前瞻 · AI 比分预测（Elo + 泊松模型）</p>
+  </div>
+  <div class="hero-leagues">
+    {% for code, lg in LEAGUES.items() %}
+    <a href="/league/{{ code }}" class="hero-league">
+      <img src="{{ lg.emblem }}" alt="{{ lg.name }}" loading="lazy" onerror="this.style.display='none'">
+      <span>{{ lg.name }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="watch-banner">
+  <span class="watch-icon">📺</span>
+  <span>想看直播？五大联赛赛事可在 <strong>咪咕视频</strong> 观看直播与回放</span>
+  <a class="watch-btn" href="{{ MIGU_URL }}" target="_blank" rel="noopener">去咪咕看球 →</a>
+</div>
+
+<section class="panel">
+  <h2>今日赛程（含模型预测）</h2>
+  <div class="match-list">
+    {% set ns = namespace(d='') %}
+    {% for f in next_few %}
+      {% if f.date != ns.d %}
+        <div class="date-head">{{ date_label(f.date) }} <span class="date-sub">{{ f.date }}</span></div>
+        {% set ns.d = f.date %}
+      {% endif %}
+      {{ match_row(f, predictions.get(f.id), show_league=true) }}
+    {% else %}
+      <p class="muted">今天暂无赛程。点下方按钮查看完整赛程，或点右上角"刷新数据"拉取最新（需联网）。</p>
+    {% endfor %}
+  </div>
+  <p style="margin:.7rem 0 0">
+    <a class="btn" href="/schedule">查看完整赛程（共 {{ upcoming_total }} 场）→</a>
+  </p>
+</section>
+
+<section class="panel">
+  <h2>各联赛赛程</h2>
+  <div class="league-grid">
+    {% for code, lg in LEAGUES.items() %}
+    <div class="league-card">
+      <a class="league-head" href="/league/{{ code }}">
+        <img src="{{ lg.emblem }}" alt="{{ lg.name }}" loading="lazy" onerror="this.style.display='none'">
+        <span class="lg-name">{{ lg.name }}</span>
+        <span class="lg-country">{{ lg.country }}</span>
+      </a>
+      <div class="lg-matches">
+        {% for f in by_league[code] %}
+          <a class="mini-row" href="/match/{{ f.id }}" title="点击查看赛前预测与前瞻">
+            <span class="mini-time">{{ bjk(f) }}</span>
+            <span class="mini-teams">{{ cn(f.home) }} <em>对阵</em> {{ cn(f.away) }}</span>
+            {% if f.status == 'LIVE' %}<span class="mini-live">直播</span>{% endif %}
+          </a>
+        {% else %}
+          <p class="muted" style="padding:.4rem .25rem;font-size:.85rem">近期暂无赛程</p>
+        {% endfor %}
+      </div>
+      <a class="lg-more" href="/league/{{ code }}">查看完整赛程 →</a>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+{% if recent %}
+<section class="panel">
+  <h2>最近赛果</h2>
+  <div class="match-list">
+    {% set ns2 = namespace(d='') %}
+    {% for m in recent %}
+      {% if m.date != ns2.d %}
+        <div class="date-head">{{ date_label(m.date) }} <span class="date-sub">{{ m.date }}</span></div>
+        {% set ns2.d = m.date %}
+      {% endif %}
+      {{ match_row(m, show_league=true) }}
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}
