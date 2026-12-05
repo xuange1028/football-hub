@@ -52,9 +52,7 @@
 
 ## 🚀 快速开始（使用方法）
 
-以 Windows 为例（macOS/Linux 见"方法 B"）。
-
-### 方法 A：Windows 一键启动（最简单，推荐）
+### 三步就能看到网站（Windows，不用输命令）
 
 1. **下载解压**：打开 <https://github.com/xuange1028/football-hub> → 点绿色 **Code** → **Download ZIP** → 下载后解压
 2. **双击**解压出来文件夹里的 **`start.bat`**（黑窗口会自动安装依赖并启动网站，第一次约十几秒）
@@ -66,16 +64,29 @@
 > 如果双击后提示 "Python not found"，说明电脑没装 Python：去
 > <https://www.python.org/downloads/> 安装，安装时**务必勾选 "Add Python to PATH"**，装好后重新双击。
 
-### 方法 B：手动命令行（macOS / Linux 用户，或想自己操作的同学）
+<details>
+<summary><b>进阶（可选）：不想用 start.bat 的同学点这里，手动命令行启动</b></summary>
 
-```
+macOS / Linux 用户，或想自己控制命令的同学：
+
+```bash
 cd 解压后的项目文件夹
 pip install -r requirements.txt
 python app.py
 ```
 
+三条命令分别是什么（看不懂可以跳过，用上面的 start.bat 就行）：
+
+| 命令 | 意思 |
+|---|---|
+| `cd 文件夹路径` | 进入这个文件夹（相当于双击打开文件夹） |
+| `pip install -r requirements.txt` | 安装项目需要的依赖包（只需做一次） |
+| `python app.py` | 启动网站 |
+
 看到 `Running on http://127.0.0.1:5000` 后，浏览器打开 **http://127.0.0.1:5000**。
-（`cd` 的用法：在文件管理器地址栏输入 `cmd` 回车，可直接在当前文件夹打开命令行，省掉 `cd`。）
+不会输入路径的话：在文件管理器里打开项目文件夹，**地址栏输入 `cmd` 回车**，命令行会直接定位到这里。
+
+</details>
 
 ### 打不开？对照这几条
 
