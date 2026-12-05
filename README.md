@@ -52,58 +52,40 @@
 
 ## 🚀 快速开始（使用方法）
 
-以 Windows 为例（macOS/Linux 把 `cmd` 换成"终端"即可）。
+以 Windows 为例（macOS/Linux 见"方法 B"）。
 
-### 第 1 步：下载代码（推荐直接下载压缩包）
+### 方法 A：Windows 一键启动（最简单，推荐）
 
-1. 打开仓库主页：<https://github.com/xuange1028/football-hub>
-2. 点绿色 **Code** 按钮 → 选 **Download ZIP**
-3. 下载后**解压**，得到一个 `football-hub`（或 `football-hub-main`）文件夹
+1. **下载解压**：打开 <https://github.com/xuange1028/football-hub> → 点绿色 **Code** → **Download ZIP** → 下载后解压
+2. **双击**解压出来文件夹里的 **`start.bat`**（黑窗口会自动安装依赖并启动网站，第一次约十几秒）
+3. 打开浏览器，地址栏输入 **http://127.0.0.1:5000** 回车
 
-> 会用 git 的同学也可以：`git clone https://github.com/xuange1028/football-hub`
+就这样，**不用输任何命令**。
 
-### 第 2 步：打开命令行，进入项目文件夹
+> ⚠️ 黑色的窗口**不要关**——它就是网站本体；不用了再关掉。
+> 如果双击后提示 "Python not found"，说明电脑没装 Python：去
+> <https://www.python.org/downloads/> 安装，安装时**务必勾选 "Add Python to PATH"**，装好后重新双击。
 
-1. 按 `Win + R`，输入 `cmd`，回车
-2. 输入下面这行（把路径换成你解压后文件夹的**实际位置**）并回车：
+### 方法 B：手动命令行（macOS / Linux 用户，或想自己操作的同学）
 
-   ```
-   cd 你的football-hub文件夹完整路径
-   ```
+```
+cd 解压后的项目文件夹
+pip install -r requirements.txt
+python app.py
+```
 
-   > 更简单的办法：在文件资源管理器里**打开解压后的 football-hub 文件夹**，
-   > 点顶部地址栏输入 `cmd` 回车——命令行会直接定位到当前文件夹，省掉 `cd`。
+看到 `Running on http://127.0.0.1:5000` 后，浏览器打开 **http://127.0.0.1:5000**。
+（`cd` 的用法：在文件管理器地址栏输入 `cmd` 回车，可直接在当前文件夹打开命令行，省掉 `cd`。）
 
-### 第 3 步：安装依赖（只需做一次）
+### 打不开？对照这几条
 
-   ```
-   pip install -r requirements.txt
-   ```
-
-   等它跑完（下载 Flask 等 3 个小库，通常十几秒）。
-
-### 第 4 步：启动网站
-
-   ```
-   python app.py
-   ```
-
-   看到 `Running on http://127.0.0.1:5000` 就说明成功了。
-
-### 第 5 步：打开浏览器
-
-   浏览器地址栏输入 **http://127.0.0.1:5000** 回车，即可看到网站。
-
-> ⚠️ **那个黑色命令行窗口不要关**，它就是网站本体，关了网站就停；
-> 想停止时回到窗口按 `Ctrl + C`。
-
-### 常见问题
-
-- **提示 `python 不是内部或外部命令`**：没装 Python，或安装时没勾选 "Add Python to PATH"。回到"运行环境"一节处理。
-- **提示 `pip 不是内部或外部命令`**：同上。
-- **提示 `Address already in use`（端口被占用）**：说明网站已经在运行了，直接打开浏览器即可；或先关掉之前的窗口再启动。
-- **打不开 http://127.0.0.1:5000**：确认第 4 步的窗口还开着、且显示 `Running on ...`。
-- **Windows 下 `pip install` 报 `UnicodeDecodeError`**：确认下载的是最新版本（旧版 requirements.txt 有此问题，已修复）。
+| 现象 | 解决办法 |
+|---|---|
+| 双击 start.bat 提示 Python not found | 没装 Python，或安装时没勾选 PATH，按上文处理后重试 |
+| 黑窗口一闪就消失了 | 右键 `start.bat` → 以管理员身份运行；还不行把报错截图发给我 |
+| 浏览器打不开 127.0.0.1:5000 | 确认黑窗口还开着且显示 `Running on ...` |
+| 提示 `Address already in use` | 网站已经在运行了，直接开浏览器；或先关掉旧窗口再启动 |
+| `pip install` 报 `UnicodeDecodeError` | 下载的不是最新版，重新下载 ZIP |
 
 ## 📁 项目结构
 
