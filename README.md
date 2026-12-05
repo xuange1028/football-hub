@@ -40,43 +40,70 @@
 
 ## 💻 运行环境
 
-- **Python 3.10 及以上**（开发环境：Python 3.13 + Windows 11）
-- 任意现代浏览器（Chrome / Edge 等）
-- Windows / macOS / Linux 均可
-- **网络非必需**：断网时使用仓库内置示例数据运行全部功能；
-  联网时可"刷新数据"获取最新赛果、获取实时比分与队徽图片
+- **Python 3.10 或更高版本**（必须，网站是用 Python 写的）
+- 任意浏览器（Chrome / Edge 等）
+- Windows / macOS / Linux 都可以
+- 全程**不需要联网**、**不需要注册任何账号或 API key**
+
+> **怎么确认电脑装了 Python？** 按 `Win + R` 输入 `cmd` 回车，在弹出的黑窗口里输入
+> `python --version` 回车。显示 `Python 3.x.x` 就装好了；若提示"不是内部或外部命令"，
+> 说明没装，去 <https://www.python.org/downloads/> 下载安装，安装时**务必勾选**
+> "Add Python to PATH" 那一项。
 
 ## 🚀 快速开始（使用方法）
 
-**第 1 步：下载代码**（两种方式任选）
+以 Windows 为例（macOS/Linux 把 `cmd` 换成"终端"即可）。
 
-```bash
-# 方式一：用 git 克隆
-git clone https://github.com/xuange1028/football-hub
-cd football-hub
-```
+### 第 1 步：下载代码（推荐直接下载压缩包）
 
-或直接在 GitHub 仓库页面点 **Code → Download ZIP**，下载后解压，进入 `football-hub` 目录。
+1. 打开仓库主页：<https://github.com/xuange1028/football-hub>
+2. 点绿色 **Code** 按钮 → 选 **Download ZIP**
+3. 下载后**解压**，得到一个 `football-hub`（或 `football-hub-main`）文件夹
 
-**第 2 步：安装依赖**
+> 会用 git 的同学也可以：`git clone https://github.com/xuange1028/football-hub`
 
-```bash
-pip install -r requirements.txt
-```
+### 第 2 步：打开命令行，进入项目文件夹
 
-**第 3 步：启动网站**
+1. 按 `Win + R`，输入 `cmd`，回车
+2. 输入下面这行（把路径换成你解压后文件夹的**实际位置**）并回车：
 
-```bash
-python app.py
-```
+   ```
+   cd 你的football-hub文件夹完整路径
+   ```
 
-**第 4 步：打开浏览器**访问 **http://127.0.0.1:5000** 即可。
+   > 更简单的办法：在文件资源管理器里**打开解压后的 football-hub 文件夹**，
+   > 点顶部地址栏输入 `cmd` 回车——命令行会直接定位到当前文件夹，省掉 `cd`。
 
-> ✅ 不需要联网、不需要任何 API key，就能完整运行全部功能（实时比分是可选增强）。
-> 运行中的黑色命令行窗口不要关闭，关闭即停止网站；想停止时按 `Ctrl + C`。
+### 第 3 步：安装依赖（只需做一次）
 
-> 提示：默认只允许本机访问。若想让同一 WiFi 下的同学直接访问你的电脑，
-> 可用 `python app.py lan`（局域网模式）；同学复现建议各自下载运行。
+   ```
+   pip install -r requirements.txt
+   ```
+
+   等它跑完（下载 Flask 等 3 个小库，通常十几秒）。
+
+### 第 4 步：启动网站
+
+   ```
+   python app.py
+   ```
+
+   看到 `Running on http://127.0.0.1:5000` 就说明成功了。
+
+### 第 5 步：打开浏览器
+
+   浏览器地址栏输入 **http://127.0.0.1:5000** 回车，即可看到网站。
+
+> ⚠️ **那个黑色命令行窗口不要关**，它就是网站本体，关了网站就停；
+> 想停止时回到窗口按 `Ctrl + C`。
+
+### 常见问题
+
+- **提示 `python 不是内部或外部命令`**：没装 Python，或安装时没勾选 "Add Python to PATH"。回到"运行环境"一节处理。
+- **提示 `pip 不是内部或外部命令`**：同上。
+- **提示 `Address already in use`（端口被占用）**：说明网站已经在运行了，直接打开浏览器即可；或先关掉之前的窗口再启动。
+- **打不开 http://127.0.0.1:5000**：确认第 4 步的窗口还开着、且显示 `Running on ...`。
+- **Windows 下 `pip install` 报 `UnicodeDecodeError`**：确认下载的是最新版本（旧版 requirements.txt 有此问题，已修复）。
 
 ## 📁 项目结构
 
